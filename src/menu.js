@@ -96,3 +96,7 @@ function onData(d){
 }
 // granada do rival: o dano é calculado por quem lançou (chega como 'dmg')
 loadMap('shopping');requestAnimationFrame(frame);
+// novidades: abre sozinha uma vez a cada versão nova
+$('notes').innerHTML=PATCH.map((p,i)=>`<h3>v${p.v} · ${p.d}${i?'':' <em>NOVO</em>'}</h3><ul>${p.n.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('');
+$('bNews').textContent='NOVIDADES · v'+PATCH[0].v;
+if(CFG.seen!==PATCH[0].v){CFG.seen=PATCH[0].v;save();show('news')}

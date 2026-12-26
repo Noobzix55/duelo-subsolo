@@ -66,6 +66,7 @@ input[type=range]{width:200px;padding:0;border:0;accent-color:#c8382c}
 #fps{left:64px;top:14px;font:700 11px monospace;color:#8f8}
 body.perf #fx,body.perf #speed,body.perf button::after{display:none}body.perf h1{animation:none}body.perf #hurt{box-shadow:none;background:#c004}
 body.potato #hud,body.potato h2{text-shadow:none}body.potato .scr.on{animation:none}body.potato #top .t{border-width:0}
+#notes{width:min(560px,100%);max-height:58vh;overflow:auto;background:#000a;border-left:5px solid #c8382c;padding:6px 16px;flex:none;touch-action:pan-y}#notes h3{color:#ffd35a;font:900 18px Impact;letter-spacing:2px;margin-top:8px}#notes em{font:700 10px sans-serif;background:#c8382c;color:#fff;padding:1px 5px}#notes ul{margin:4px 0 8px 18px}
 </style></head><body>
 <canvas id="c"></canvas><div id="fx"></div>
 <div id="hud">
@@ -78,7 +79,8 @@ body.potato #hud,body.potato h2{text-shadow:none}body.potato .scr.on{animation:n
 <div id="touch"><div class="tb" id="joy"><div id="knob"></div></div></div>
 
 <div class="scr on" id="main"><h1>DUELO<br>SUBSOLO</h1><div class="sub">FPS 1v1 · PARKOUR · ESTILO 1999</div>
- <button data-go="botm">JOGAR CONTRA BOT</button><button id="bHost">CRIAR SALA ONLINE</button><button data-go="join">ENTRAR EM SALA</button><button data-go="arsenal">ARSENAL E SKINS</button><button data-go="help">CONFIGURAÇÕES</button></div>
+ <button data-go="botm">JOGAR CONTRA BOT</button><button id="bHost">CRIAR SALA ONLINE</button><button data-go="join">ENTRAR EM SALA</button><button data-go="arsenal">ARSENAL E SKINS</button><button data-go="help">CONFIGURAÇÕES</button><button class="sm" data-go="news" id="bNews">NOVIDADES</button></div>
+<div class="scr" id="news"><h2>NOVIDADES</h2><div id="notes"></div><button data-go="main">OK</button></div>
 <div class="scr" id="botm"><h2>ESCOLHA O MAPA</h2><div class="maps"></div>
  <div class="row" id="diff"><button class="sm" data-d="0">FÁCIL</button><button class="sm sel" data-d="1">NORMAL</button><button class="sm" data-d="2">DIFÍCIL</button></div>
  <button id="bPlay">COMEÇAR</button><button class="sm" data-go="main">VOLTAR</button></div>
@@ -819,6 +821,14 @@ function frame(now){
   ren.clear();ren.render(WORLD.scene,cam);if(playing()&&M.state!='end'){ren.clearDepth();ren.render(vmScene,vmCam)}
   if(screen=='arsenal')prevRender(now);
 }
+// ===== NOTAS DE ATUALIZAÇÃO — a cada mudança no jogo, adicione uma entrada NO TOPO =====
+const PATCH=[
+ {v:'1.4',d:'26/12/2026',n:['Nova tela NOVIDADES: mostra o que mudou em cada atualização.']},
+ {v:'1.3',d:'26/12/2026',n:['Gráficos com três opções: Normal, Desempenho e Batata (para celulares fracos).','Dá para trocar no menu ou na pausa, até no meio da partida.']},
+ {v:'1.2',d:'26/12/2026',n:['Menos travamento ao atirar no celular.','Armas com modelos novos, inspirados na AK, Glock, Remington 870 e AWP.','Vida e munição no topo da tela no celular e contador de FPS.']},
+ {v:'1.1',d:'26/12/2026',n:['Corrigido: o jogo fechava ou mudava de aba no PC (deslizar agora é só no C).','Tela cheia automática no PC e aviso antes de fechar a aba.']},
+ {v:'1.0',d:'26/12/2026',n:['Lançamento: duelo 1v1 contra bot ou online, 2 mapas, parkour, arsenal e skins.']}
+];
 // ===== MENUS E REDE =====
 let diff=1,botMap='shopping',curW=CFG.primary,prev=null;
 function thumbs(){const out={};const r=new T3.WebGLRenderer({antialias:false});r.setSize(320,180);const c=new T3.PerspectiveCamera(72,16/9,.1,200);
@@ -917,4 +927,8 @@ function onData(d){
 }
 // granada do rival: o dano é calculado por quem lançou (chega como 'dmg')
 loadMap('shopping');requestAnimationFrame(frame);
+// novidades: abre sozinha uma vez a cada versão nova
+$('notes').innerHTML=PATCH.map((p,i)=>`<h3>v${p.v} · ${p.d}${i?'':' <em>NOVO</em>'}</h3><ul>${p.n.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('');
+$('bNews').textContent='NOVIDADES · v'+PATCH[0].v;
+if(CFG.seen!==PATCH[0].v){CFG.seen=PATCH[0].v;save();show('news')}
 </script></body></html>
