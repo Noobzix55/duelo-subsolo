@@ -4,11 +4,16 @@ const ren=new T3.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-
 const cam=new T3.PerspectiveCamera(78,1,.06,200);cam.rotation.order='YXZ';
 const vmScene=new T3.Scene(),vmCam=new T3.PerspectiveCamera(55,1,.01,10),vm=new T3.Group();vmScene.add(new T3.HemisphereLight(0xdde6ff,0x333028,1.05),vm);
 const sun=new T3.DirectionalLight(0xfff0d0,.5);sun.position.set(-1,2,1);vmScene.add(sun);
-function resize(){const k=CFG.perf?Math.min(.7,400/Math.min(innerWidth,innerHeight)):Math.min(1,720/Math.min(innerWidth,innerHeight))*(TOUCH?.8:.75);document.body.classList.toggle('perf',CFG.perf);ren.setPixelRatio(k);ren.setSize(innerWidth,innerHeight,false);cam.aspect=vmCam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();vmCam.updateProjectionMatrix()}
+function resize(){const k=CFG.q==2?Math.min(.5,260/Math.min(innerWidth,innerHeight)):CFG.perf?Math.min(.7,400/Math.min(innerWidth,innerHeight)):Math.min(1,720/Math.min(innerWidth,innerHeight))*(TOUCH?.8:.75);document.body.classList.toggle('perf',CFG.perf);document.body.classList.toggle('potato',CFG.q==2);ren.setPixelRatio(k);ren.setSize(innerWidth,innerHeight,false);cam.aspect=vmCam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();vmCam.updateProjectionMatrix()}
 
 const store=(()=>{try{return JSON.parse(localStorage.getItem('duelo')||'{}')}catch(e){return{}}})();
 const CFG=Object.assign({primary:'rifle',skins:{},char:0,sens:1,vol:.7},store);VOL=CFG.vol;
-if(CFG.perf===undefined)CFG.perf=TOUCH;
+// gráficos: 0 normal, 1 desempenho, 2 batata
+if(CFG.q===undefined)CFG.q=(CFG.perf===undefined?TOUCH:CFG.perf)?1:0;CFG.perf=CFG.q>0;
+const flat=new WeakMap();
+function potato(root){if(CFG.q<2)return;root.traverse(o=>{if(!o.isMesh)return;const arr=Array.isArray(o.material);if(!(arr?o.material:[o.material]).some(m=>m.isMeshLambertMaterial||m.isMeshPhongMaterial))return;
+  const g=o.geometry,n=g.attributes.normal;if(!g.attributes.color){const c=new Float32Array(n.count*3);for(let i=0;i<n.count;i++)c.fill(n.getY(i)>.5?1:n.getY(i)<-.5?.45:Math.abs(n.getX(i))>.5?.65:.82,i*3,i*3+3);g.setAttribute('color',new T3.BufferAttribute(c,3))}
+  const to=m=>{let b=flat.get(m);if(!b)flat.set(m,b=new T3.MeshBasicMaterial({map:m.map,color:m.color,transparent:m.transparent,opacity:m.opacity,side:m.side,vertexColors:true}));return b};o.material=arr?o.material.map(to):to(o.material)})}
 addEventListener('resize',resize);resize();
 const save=()=>{try{localStorage.setItem('duelo',JSON.stringify(CFG))}catch(e){}};
 const skinOf=id=>CFG.skins[id]||0;
@@ -19,7 +24,7 @@ const M={state:'off',t:0,score:[0,0],round:0,time:90};
 let ammo={},slot=0,cool=0,reload=0,drawT=0,recoil=0,swing=0,inspect=0,ads=0,shake=0,bobT=0,swayX=0,swayY=0,vmGun=null,roll=0,fovKick=0,hurtA=0,hmT=0,dirA=0,dirFrom=null,flashT=0;
 const fx=[],nades=[];
 
-function loadMap(id){if(WORLD)WORLD.scene.traverse(o=>{if(o.geometry&&!o.isSprite)o.geometry.dispose()});mapId=id;WORLD=MAPS[id].make();if(CFG.perf)lighten(WORLD.scene);cam.far=CFG.perf?70:200;cam.updateProjectionMatrix();fx.length=0;nades.length=0;buildNav()}
+function loadMap(id){if(WORLD)WORLD.scene.traverse(o=>{if(o.geometry&&!o.isSprite)o.geometry.dispose()});mapId=id;WORLD=MAPS[id].make();if(CFG.perf)lighten(WORLD.scene);potato(WORLD.scene);cam.far=CFG.perf?70:200;cam.updateProjectionMatrix();fx.length=0;nades.length=0;buildNav()}
 function show(id){screen=id;document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==id));if(id=='arsenal')arsenal()}
 function playing(){return mode=='bot'||mode=='net'}
 
@@ -31,7 +36,7 @@ function lighten(sc){for(const l of [...sc.children]){if(l.isPointLight){l.inten
 const pools={},BOXG=new T3.BoxGeometry(1,1,1),bitMats={};
 function take(key,make){const p=pools[key]||(pools[key]=[]),o=p.pop()||make();o.userData.key=key;return o}
 function sprite(scene,p,s,color,life,add){const m=take('s'+color+add,()=>new T3.Sprite(new T3.SpriteMaterial({map:dotT,color,transparent:true,blending:add?T3.AdditiveBlending:T3.NormalBlending,depthWrite:false})));m.material.opacity=1;m.position.copy(p);m.scale.setScalar(s);scene.add(m);fx.push({o:m,t:life,max:life});return m}
-function bits(p,color,n,sp,s=.07){if(CFG.perf){if(Math.random()<.5&&n<3)return;n=Math.min(Math.ceil(n/3),8)}const mt=bitMats[color]||(bitMats[color]=new T3.MeshBasicMaterial({color}));for(let i=0;i<n;i++){const o=take('b',()=>new T3.Mesh(BOXG,mt));o.material=mt;o.scale.setScalar(s);o.position.copy(p);WORLD.scene.add(o);fx.push({o,t:rnd(.25,.6),v:V(rnd(-1,1),rnd(-.3,1.3),rnd(-1,1)).multiplyScalar(sp)})}}
+function bits(p,color,n,sp,s=.07){if(CFG.q==2)return;if(CFG.perf){if(Math.random()<.5&&n<3)return;n=Math.min(Math.ceil(n/3),8)}const mt=bitMats[color]||(bitMats[color]=new T3.MeshBasicMaterial({color}));for(let i=0;i<n;i++){const o=take('b',()=>new T3.Mesh(BOXG,mt));o.material=mt;o.scale.setScalar(s);o.position.copy(p);WORLD.scene.add(o);fx.push({o,t:rnd(.25,.6),v:V(rnd(-1,1),rnd(-.3,1.3),rnd(-1,1)).multiplyScalar(sp)})}}
 function tracer(a,b){const o=take('t',()=>{const l=new T3.Line(new T3.BufferGeometry().setFromPoints([V(),V()]),new T3.LineBasicMaterial({color:0xffe9a0,transparent:true}));l.frustumCulled=false;return l});const q=o.geometry.attributes.position;q.setXYZ(0,a.x,a.y,a.z);q.setXYZ(1,b.x,b.y,b.z);q.needsUpdate=true;o.material.opacity=1;WORLD.scene.add(o);fx.push({o,t:.07,max:.07})}
 function warmup(){const p=V(0,-30,0);tracer(p,p);bits(p,0x9a978a,6,0,.01);bits(p,0xa01010,6,0,.01);sprite(WORLD.scene,p,.01,0xffffff,.05,1);ren.compile(WORLD.scene,cam)}
 function pan(p){const dx=p.x-me.pos.x,dz=p.z-me.pos.z,d=Math.hypot(dx,dz)||1;return clamp((dx*Math.cos(me.yaw)-dz*Math.sin(me.yaw))/d,-1,1)}
@@ -41,7 +46,7 @@ function sfxAt(n,p){sfx(n,pan(p),me.pos.distanceTo(p))}
 function slots(){return[CFG.primary,'pistola','faca','granada']}
 function refill(){ammo={};for(const id of slots())ammo[id]={m:WEAPONS[id].mag,r:WEAPONS[id].res}}
 function equip(i,force){i=(i+4)%4;if(!force&&(i==slot||me.dead))return;const id=slots()[i];if(id=='granada'&&!ammo[id].m){if(!force)return}slot=i;me.w=id;reload=0;drawT=.35;inspect=0;ads=0;
-  vm.traverse(o=>{o.isMesh&&o.geometry.dispose()});vm.clear();vmGun=gunModel(id,skinOf(id),true);vmGun.scale.setScalar(.88);vm.add(vmGun);sfx('troca')}
+  vm.traverse(o=>{o.isMesh&&o.geometry.dispose()});vm.clear();vmGun=gunModel(id,skinOf(id),true);vmGun.scale.setScalar(.88);vm.add(vmGun);potato(vmGun);sfx('troca')}
 function startReload(){const W=WEAPONS[me.w],a=ammo[me.w];if(reload>0||!W.rel||a.m>=W.mag||!a.r||me.dead)return;reload=W.rel;inspect=0;sfx('recarga')}
 function eyeOf(a){return V(a.pos.x,a.pos.y+a.h-.18,a.pos.z)}
 function dirOf(yaw,pitch){return V(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch))}
@@ -67,7 +72,7 @@ function fire(){
   const s=shoot(me,foe,W,sp);
   sfx(id);recoil=1;shake=Math.max(shake,W.kick*2);me.pitch+=W.kick*.45;me.yaw+=rnd(-1,1)*W.kick*.15;flashT=.05;
   const muzzle=V(.17,-.14,-.8).applyEuler(cam.rotation).add(cam.position);if(ads>.6)muzzle.copy(cam.position).y-=.1;
-  for(let i=0;i<s.ends.length;i+=CFG.perf?3:1)tracer(muzzle,s.ends[i]);
+  for(let i=0;CFG.q<2&&i<s.ends.length;i+=CFG.perf?3:1)tracer(muzzle,s.ends[i]);
   send({t:'shot',w:id,e:s.ends.map(e=>[+e.x.toFixed(2),+e.y.toFixed(2),+e.z.toFixed(2)])});
   if(s.dmg)damageFoe(s.dmg,s.head);
   if(!a.m&&id!='sniper')setTimeout(()=>{if(me.w==id)startReload()},250);
@@ -84,7 +89,7 @@ function damageMe(d,from){
   else if(!me.hp)kill(0);
 }
 // ---------- granadas ----------
-function throwNade(p,v,mine,remote){const o=gunModel('granada',0);o.position.copy(p);WORLD.scene.add(o);nades.push({o,p:p.clone(),v:v.clone(),t:1.8,mine,remote});if(mine&&!remote)send({t:'nade',p:p.toArray(),v:v.toArray()})}
+function throwNade(p,v,mine,remote){const o=gunModel('granada',0);potato(o);o.position.copy(p);WORLD.scene.add(o);nades.push({o,p:p.clone(),v:v.clone(),t:1.8,mine,remote});if(mine&&!remote)send({t:'nade',p:p.toArray(),v:v.toArray()})}
 function updNades(dt){for(let i=nades.length-1;i>=0;i--){const n=nades[i];n.t-=dt;n.v.y-=18*dt;const L=n.v.length()*dt;if(L>.001){const d=n.v.clone().normalize(),t=rayWorld(n.p,d,L+.1);
     if(t<L+.1){for(const ax of ['x','y','z']){const q=n.p.clone();q[ax]+=n.v[ax]*dt;if(WORLD.solids.some(s=>q.x>s.x0-.06&&q.x<s.x1+.06&&q.y>s.y0-.06&&q.y<s.y1+.06&&q.z>s.z0-.06&&q.z<s.z1+.06)){n.v[ax]*=-.45;n.v.multiplyScalar(.8)}else n.p[ax]=q[ax]}}else n.p.addScaledVector(n.v,dt)}
     n.o.position.copy(n.p);n.o.rotation.x+=dt*9;
@@ -105,7 +110,7 @@ function startRound(){
   const s=WORLD.spawns,mine=(mode=='net'&&!net.host)?1:0;const flip=M.round%2?0:1;
   spawn(me,s[mine^flip]);spawn(foe,s[(1-mine)^flip]);refill();equip(0,true);
   for(const n of nades)WORLD.scene.remove(n.o);nades.length=0;
-  if(foeModel)WORLD.scene.remove(foeModel);foeModel=charModel(foeInfo.char,foeInfo.primary,foeInfo.skins[foeInfo.primary]);WORLD.scene.add(foeModel);foe.w=foeInfo.primary;
+  if(foeModel)WORLD.scene.remove(foeModel);foeModel=charModel(foeInfo.char,foeInfo.primary,foeInfo.skins[foeInfo.primary]);potato(foeModel);WORLD.scene.add(foeModel);foe.w=foeInfo.primary;
   foe.net=[];if(mode=='bot'){foe.ai={seen:0,str:1,strT:0,repath:0,path:[],k:0,fire:false,stuck:0,sp:foe.pos.clone(),cool:0,ammo:WEAPONS[foe.w].mag};}
   hud();warmup();if(mapId=='metro')sfx('trem');
 }
@@ -207,7 +212,7 @@ function updFoe(dt,now){
     const b=foe.net,t=performance.now()-110;while(b.length>2&&b[1].at<t)b.shift();
     if(b.length){const A=b[0],B=b[1]||A,k=clamp((t-A.at)/((B.at-A.at)||1),0,1),L=(i)=>A.p[i]+(B.p[i]-A.p[i])*k;
       const nx=L(0),ny=L(1),nz=L(2);foe.vel.set((B.p[0]-A.p[0])/((B.at-A.at)/1000||1),0,(B.p[2]-A.p[2])/((B.at-A.at)/1000||1));foe.pos.set(nx,ny,nz);
-      foe.yaw=A.y+Math.atan2(Math.sin(B.y-A.y),Math.cos(B.y-A.y))*k;foe.pitch=B.pi;foe.sliding=B.sl;foe.ground=B.g;foe.h=B.sl?1:1.8;if(B.w!=foe.w){foe.w=B.w;setHeld(foeModel,foe.w,foeInfo.skins[foe.w]||0)}}
+      foe.yaw=A.y+Math.atan2(Math.sin(B.y-A.y),Math.cos(B.y-A.y))*k;foe.pitch=B.pi;foe.sliding=B.sl;foe.ground=B.g;foe.h=B.sl?1:1.8;if(B.w!=foe.w){foe.w=B.w;setHeld(foeModel,foe.w,foeInfo.skins[foe.w]||0);potato(foeModel)}}
   }
   if(foeModel)animChar(foeModel,foe,dt);
 }

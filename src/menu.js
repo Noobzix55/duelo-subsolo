@@ -11,9 +11,15 @@ document.addEventListener('pointerover',e=>{if(e.target.tagName=='BUTTON'&&e.poi
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx('ok');show(b.dataset.go)});
 document.querySelectorAll('[data-leave]').forEach(b=>b.onclick=()=>{sfx('ok');send({t:'bye'});setTimeout(toMenu,60)});
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{diff=+b.dataset.d;sfx('ok');document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('sel',x==b))});
-function perfLabel(){document.querySelectorAll('[data-perf]').forEach(b=>b.textContent='MODO DESEMPENHO: '+(CFG.perf?'LIGADO':'DESLIGADO'))}
-document.querySelectorAll('[data-perf]').forEach(b=>b.onclick=()=>{CFG.perf=!CFG.perf;save();resize();perfLabel();sfx('ok');
-  if(mode=='menu')loadMap('shopping');else{const sc=WORLD.scene;if(CFG.perf)lighten(sc)} });perfLabel();
+const GFX=['NORMAL','DESEMPENHO','BATATA 🥔'];
+function gfxLabel(){document.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('sel',+b.dataset.g==CFG.q))}
+// refaz o visual do mapa na hora, inclusive no meio da partida (colisões não mudam)
+function setGfx(q){CFG.q=q;CFG.perf=q>0;save();resize();gfxLabel();sfx('ok');
+  if(!playing()){loadMap(mode=='menu'?'shopping':mapId);return}
+  const w=MAPS[mapId].make();if(CFG.perf)lighten(w.scene);potato(w.scene);WORLD.scene=w.scene;WORLD.anim=w.anim;fx.length=0;cam.far=CFG.perf?70:200;cam.updateProjectionMatrix();
+  if(foeModel){WORLD.scene.remove(foeModel);const old=foeModel;foeModel=charModel(foeInfo.char,foe.w,foeInfo.skins[foe.w]);potato(foeModel);foeModel.visible=old.visible;WORLD.scene.add(foeModel)}
+  for(const n of nades)WORLD.scene.add(n.o);const keep=slot;vm.clear();vmGun=gunModel(slots()[keep],skinOf(slots()[keep]),true);vmGun.scale.setScalar(.88);potato(vmGun);vm.add(vmGun)}
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>setGfx(+b.dataset.g));gfxLabel();
 $('bPlay').onclick=()=>{audioInit();sfx('ok');startGame('bot',botMap)};
 $('bResume').onclick=()=>{paused=false;show('');fullscreen();lock()};
 $('bAgain').onclick=()=>{if(mode=='bot'){startGame('bot',mapId);return}$('bAgain').again=true;$('bAgain').textContent='AGUARDANDO RIVAL…';send({t:'again'});checkAgain()};
