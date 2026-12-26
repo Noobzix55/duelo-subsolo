@@ -11,7 +11,14 @@ function audioInit(){
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<d.length;i++){l=l*.55+(Math.random()*2-1)*.45;d[i]=l*Math.pow(1-i/d.length,3.2)}
     for(const t of [.031,.057,.093,.14])d[(t*sr*(1+c*.13))|0]+=.6;}
   verb=AC.createConvolver();verb.buffer=ir;const vg=AC.createGain();vg.gain.value=.55;verb.connect(vg);vg.connect(master);
+  bake(ir);
 }
+const BAKED={};
+function bake(ir){const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC)return;
+  for(const name of [...Object.keys(GUNS),'boom']){const off=new OC(1,AC.sampleRate*2|0,AC.sampleRate),real=AC,rv=verb;
+    AC=off;verb=off.createConvolver();verb.buffer=ir;const vg=off.createGain();vg.gain.value=.55;verb.connect(vg);vg.connect(off.destination);
+    const g=off.createGain();g.gain.value=.8;g.connect(off.destination);synth(name,g,0,0);AC=real;verb=rv;
+    off.oncomplete=e=>BAKED[name]=e.renderedBuffer;off.startRendering()}}
 function out(pan,dist){const g=AC.createGain();g.gain.value=1/(1+dist*.07);
   const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=Math.max(900,19000-dist*520);g.connect(f);
   let e=f;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;f.connect(p);e=p}
@@ -28,7 +35,12 @@ const GUNS={ // estalo, corpo(freq,dur), grave(freq,dur), cauda
   escopeta:{crack:1,bf:700,bd:.32,sf:95,sd:.3,tail:.9},
   sniper:{crack:1.3,bf:900,bd:.4,sf:80,sd:.42,tail:1.3}};
 function sfx(name,pan=0,dist=0){
-  if(!AC)return;const t=AC.currentTime,d=out(pan,dist),G=GUNS[name];
+  if(!AC)return;const t=AC.currentTime,d=out(pan,dist),b=BAKED[name];
+  if(b){const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=.95+Math.random()*.1;const g=AC.createGain();g.gain.value=1.25;s.connect(g);g.connect(d);s.start(t);return}
+  synth(name,d,t,dist);
+}
+function synth(name,d,t,dist){
+  const G=GUNS[name];
   if(G){const r=.95+Math.random()*.1;
     nz(d,t,.018,G.crack,'highpass',2800);
     nz(d,t,G.bd,1.1,'lowpass',G.bf*3*r,1,G.bf*.25);

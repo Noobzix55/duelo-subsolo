@@ -19,24 +19,6 @@ const skinMat=skinCv.map((c,i)=>{const t=new T3.CanvasTexture(c);t.magFilter=T3.
 const mDark=col(0x16171a),mSteel=col(0x8a8f96),mWood=col(0x7a4a22),mGlove=col(0x17201f),mSleeve=col(0x2b3426),mSkin=col(0xc08a64);
 function B3(p,w,h,d,m,x,y,z,rx=0,ry=0,rz=0){const o=new T3.Mesh(new T3.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);p.add(o);return o}
 function CY(p,r,l,m,x,y,z){const o=new T3.Mesh(new T3.CylinderGeometry(r,r,l,8),m);o.position.set(x,y,z);o.rotation.x=Math.PI/2;p.add(o);return o}
-// arma apontando para -z; com hands=true cria braços e mãos enluvadas
-function gunModel(id,skin,hands){
-  const g=new T3.Group(),S=skinMat[skin]||skinMat[0];let mag=null,muz=-.3,slide=null;
-  if(id=='pistola'){slide=B3(g,.055,.065,.29,S,0,.045,-.07);B3(g,.05,.035,.25,mDark,0,0,-.06);B3(g,.05,.15,.075,mDark,0,-.08,.045,.25);mag=B3(g,.04,.05,.06,S,0,-.16,.066,.25);B3(g,.01,.02,.02,mDark,0,.088,-.2);B3(g,.03,.02,.02,mDark,0,.088,.06);B3(g,.012,.012,.08,mDark,0,-.045,-.035);muz=-.23}
-  if(id=='rifle'){B3(g,.07,.1,.34,S,0,0,0);B3(g,.075,.07,.2,mWood,0,-.005,-.27);CY(g,.018,.3,mDark,0,.015,-.49);CY(g,.014,.2,mDark,0,.055,-.3);mag=B3(g,.05,.2,.08,S,0,-.13,-.07,-.35);B3(g,.05,.12,.06,mDark,0,-.09,.11,.35);B3(g,.065,.1,.24,mWood,0,-.03,.29,.13);B3(g,.012,.06,.015,mDark,0,.075,-.6);B3(g,.03,.03,.05,mDark,0,.065,-.08);muz=-.65}
-  if(id=='escopeta'){B3(g,.08,.1,.3,S,0,0,0);CY(g,.028,.55,mDark,0,.025,-.42);CY(g,.022,.45,mSteel,0,-.03,-.37);slide=B3(g,.085,.07,.18,mWood,0,-.03,-.36);B3(g,.055,.13,.07,mDark,0,-.09,.11,.35);B3(g,.07,.11,.27,S,0,-.04,.28,.15);mag=B3(g,.04,.04,.07,col(0xb02018),0,-.05,0);muz=-.7}
-  if(id=='sniper'){B3(g,.07,.1,.42,S,0,0,0);CY(g,.017,.62,mDark,0,.02,-.52);CY(g,.03,.06,mDark,0,.02,-.84);CY(g,.035,.3,S,0,.11,-.04);CY(g,.045,.06,mDark,0,.11,-.2);CY(g,.042,.05,mDark,0,.11,.12);B3(g,.02,.05,.02,mDark,0,.07,-.1);mag=B3(g,.05,.1,.09,mDark,0,-.09,-.05);B3(g,.055,.13,.06,mDark,0,-.09,.15,.3);B3(g,.065,.12,.3,S,0,-.03,.36,.08);slide=B3(g,.09,.02,.02,mSteel,.06,.02,.1);muz=-.88}
-  if(id=='faca'){B3(g,.012,.055,.24,skin?S:mSteel,0,.02,-.19);B3(g,.012,.04,.06,skin?S:mSteel,0,.02,-.33,.6);B3(g,.05,.09,.02,mDark,0,.01,-.06);B3(g,.035,.045,.14,mDark,0,0,.02);muz=-.3}
-  if(id=='granada'){const s=new T3.Mesh(new T3.IcosahedronGeometry(.07,0),S);s.position.set(0,0,-.05);g.add(s);B3(g,.04,.04,.04,mSteel,0,.08,-.05);B3(g,.015,.09,.02,mSteel,.035,.05,-.05,0,0,.3);muz=-.1}
-  if(hands){ // mão direita no punho, esquerda no apoio
-    const hand=(x,y,z,rx,ry)=>{const h=new T3.Group();B3(h,.095,.09,.11,mGlove,0,0,0);for(let i=0;i<3;i++)B3(h,.1,.022,.035,mGlove,0,.025-i*.028,-.065);B3(h,.03,.035,.09,mSkin,-.05,.045,-.03);B3(h,.12,.11,.34,mGlove,0,-.02,.2);B3(h,.14,.13,.3,mSleeve,0,-.03,.48);h.position.set(x,y,z);h.rotation.set(rx+.62,ry,0);g.add(h);return h};
-    const knife=id=='faca'||id=='granada';
-    g.userData.rh=hand(.01,knife?-.02:-.11,knife?.05:.12,-.25,.22);
-    if(!knife)g.userData.lh=id=='pistola'?hand(-.05,-.13,.09,-.3,-.55):hand(-.05,-.09,id=='sniper'?-.2:-.27,-.3,-.75);
-  }
-  Object.assign(g.userData,{mag,slide,muz,magY:mag?mag.position.y:0,slideZ:slide?slide.position.z:0});return g;
-}
-
 const CHARS=[{n:'BALACLAVA',shirt:'#242c3a',pant:'#3a3830',vest:'#2b2f22'},{n:'MÁSCARA DE GÁS',shirt:'#3c4a26',pant:'#2f3a20',vest:'#222a18'},{n:'SEGURANÇA',shirt:'#7c2a22',pant:'#1d1f24',vest:'#15161a'}];
 function faceTex(k){return tex(32,32,g=>{
   if(k==0){grain(g,32,32,'#14161a',.3);g.fillStyle='#b98662';g.fillRect(5,9,22,9);g.fillRect(11,23,10,4);g.fillStyle='#eee';g.fillRect(8,12,6,3);g.fillRect(18,12,6,3);g.fillStyle='#2a1a0c';g.fillRect(11,12,3,3);g.fillRect(19,12,3,3);g.fillRect(7,9,8,2);g.fillRect(17,9,8,2);g.fillStyle='#8a5a40';g.fillRect(15,13,2,5);g.fillStyle='#5a2a20';g.fillRect(12,25,8,1)}

@@ -11,6 +11,9 @@ document.addEventListener('pointerover',e=>{if(e.target.tagName=='BUTTON'&&e.poi
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx('ok');show(b.dataset.go)});
 document.querySelectorAll('[data-leave]').forEach(b=>b.onclick=()=>{sfx('ok');send({t:'bye'});setTimeout(toMenu,60)});
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{diff=+b.dataset.d;sfx('ok');document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('sel',x==b))});
+function perfLabel(){document.querySelectorAll('[data-perf]').forEach(b=>b.textContent='MODO DESEMPENHO: '+(CFG.perf?'LIGADO':'DESLIGADO'))}
+document.querySelectorAll('[data-perf]').forEach(b=>b.onclick=()=>{CFG.perf=!CFG.perf;save();resize();perfLabel();sfx('ok');
+  if(mode=='menu')loadMap('shopping');else{const sc=WORLD.scene;if(CFG.perf)lighten(sc)} });perfLabel();
 $('bPlay').onclick=()=>{audioInit();sfx('ok');startGame('bot',botMap)};
 $('bResume').onclick=()=>{paused=false;show('');fullscreen();lock()};
 $('bAgain').onclick=()=>{if(mode=='bot'){startGame('bot',mapId);return}$('bAgain').again=true;$('bAgain').textContent='AGUARDANDO RIVAL…';send({t:'again'});checkAgain()};
