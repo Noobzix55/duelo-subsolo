@@ -1,0 +1,94 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>DUELO SUBSOLO — FPS 1v1</title><style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#050607;color:#e8e4d8;font:14px/1.3 "Trebuchet MS",Verdana,sans-serif;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#fx{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0002 2px 3px),radial-gradient(ellipse at center,#0000 55%,#000b 100%);z-index:2}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;z-index:5;padding:14px;overflow:auto;touch-action:pan-y;background:linear-gradient(90deg,#000c,#0005 55%,#000a)}
+.scr.on{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:scale(1.04);filter:blur(5px)}}
+h1{font:900 clamp(36px,9vw,88px)/.95 Impact,"Arial Black",sans-serif;letter-spacing:4px;text-align:center;text-shadow:3px 0 #c22,-3px 0 #2bb,0 6px 0 #000;animation:gl 3.5s infinite}
+@keyframes gl{0%,92%,100%{transform:none}93%{transform:translate(-4px,1px) skewX(8deg)}95%{transform:translate(5px,-1px) skewX(-10deg)}97%{transform:translate(-2px)}}
+h2{font:900 26px Impact,sans-serif;letter-spacing:3px;color:#ffd35a;text-shadow:0 3px #000}
+.sub{letter-spacing:6px;color:#9fb8a0;font-size:11px;text-align:center}
+button,.btn{font:900 16px Impact,"Arial Black",sans-serif;letter-spacing:2px;color:#eee;background:linear-gradient(#2a2f2cee,#121514ee);border:1px solid #6c7a6c;border-left:5px solid #c8382c;padding:11px 20px;min-width:240px;cursor:pointer;position:relative;overflow:hidden;transition:.15s;clip-path:polygon(0 0,100% 0,100% 65%,94% 100%,0 100%)}
+button:hover,button.sel{background:linear-gradient(#c8382c,#701810);border-left-color:#ffd35a;transform:translateX(6px)}
+button::after{content:"";position:absolute;top:0;left:-60%;width:35%;height:100%;background:linear-gradient(90deg,#0000,#fff4,#0000);transform:skewX(-20deg)}
+button:hover::after{left:130%;transition:left .5s}
+button.sm{min-width:0;font-size:13px;padding:8px 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+input{font:900 26px monospace;text-transform:uppercase;letter-spacing:8px;text-align:center;width:240px;background:#000b;color:#ffd35a;border:2px solid #6c7a6c;padding:8px;user-select:text;-webkit-user-select:text}
+input[type=range]{width:200px;padding:0;border:0;accent-color:#c8382c}
+.maps{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.map{width:min(300px,44vw);border:3px solid #444;background:#000;cursor:pointer;transition:.2s;position:relative}
+.map img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;image-rendering:pixelated}
+.map b{display:block;padding:6px;font:900 16px Impact;letter-spacing:2px;text-align:center}
+.map small{position:absolute;top:4px;left:4px;background:#c8382c;padding:0 6px;font-weight:700}
+.map:hover,.map.sel{border-color:#ffd35a;transform:translateY(-4px);box-shadow:0 0 24px #ffd35a66}
+#prev{width:min(420px,90vw);height:190px;border:1px solid #555;background:radial-gradient(#2c3630,#0a0c0b);image-rendering:pixelated;flex:none}
+.sw{width:46px;height:46px;border:3px solid #333;cursor:pointer;image-rendering:pixelated;background-size:cover}.sw.sel{border-color:#ffd35a;box-shadow:0 0 12px #ffd35a}
+#code{font:900 52px monospace;letter-spacing:12px;color:#ffd35a;text-shadow:0 0 18px #ffd35a88;user-select:text;-webkit-user-select:text}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3;display:none;text-shadow:0 2px 3px #000}
+#hud>*{position:absolute}
+#vit{left:max(16px,env(safe-area-inset-left));bottom:14px;width:240px}
+.bar{display:flex;align-items:center;gap:8px;margin-top:6px}.bar i{width:22px;font:900 18px sans-serif;text-align:center;font-style:normal}
+.track{flex:1;height:16px;background:#000a;border:1px solid #fff5;transform:skewX(-18deg);position:relative;overflow:hidden}
+.track span,.track em{position:absolute;inset:0;transform-origin:left}
+#hpl{background:#fff8;transition:transform .5s .15s}#hpf{background:linear-gradient(#ff6a55,#a3160c)}
+#enf{background:linear-gradient(#e9f6ff,#4a9fd0)}
+.track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 18px,#000b 18px 20px)}
+#hpn{font:900 40px Impact;margin-left:30px}
+#ammo{right:max(18px,env(safe-area-inset-right));bottom:14px;text-align:right}
+#ammo b{font:900 48px Impact}#ammo span{font:900 20px Impact;color:#aaa}#ammo div{letter-spacing:3px;color:#ffd35a}
+#top{top:8px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;font:900 26px Impact}
+#top .t{background:#000a;border:1px solid #fff3;padding:2px 12px;min-width:52px;text-align:center}
+#s0{border-bottom:4px solid #4ad07a}#s1{border-bottom:4px solid #e0483a}#tm{font-size:18px}
+#ehp{top:54px;left:50%;width:160px;height:5px;margin-left:-80px;background:#000a}#ehp span{display:block;height:100%;background:#e0483a}
+#xh{left:50%;top:50%}#xh u{position:absolute;background:#ff3b30;box-shadow:0 0 2px #000}
+#hm{left:50%;top:50%;width:30px;height:30px;margin:-15px;opacity:0;background:linear-gradient(45deg,#0000 46%,#fff 46% 54%,#0000 54%),linear-gradient(-45deg,#0000 46%,#fff 46% 54%,#0000 54%);-webkit-mask:radial-gradient(#0000 30%,#000 32%);mask:radial-gradient(#0000 30%,#000 32%)}
+#big{top:24%;width:100%;text-align:center;font:900 clamp(30px,7vw,64px) Impact;letter-spacing:5px}
+#big.pop{animation:pop .5s}@keyframes pop{from{transform:scale(2.4);opacity:0}}
+#feed{right:14px;top:70px;text-align:right;font-weight:700}
+.dn{position:absolute;font:900 22px Impact;color:#fff;animation:dn .8s forwards}@keyframes dn{to{transform:translateY(-50px);opacity:0}}
+#hurt{inset:0;box-shadow:inset 0 0 120px 40px #c00;opacity:0}
+#dir{left:50%;top:50%;width:200px;height:200px;margin:-100px;opacity:0}#dir::after{content:"";position:absolute;left:70px;top:0;border:30px solid #0000;border-bottom:22px solid #ff2a20;border-top:0}
+#speed{inset:0;opacity:0;background:repeating-conic-gradient(#fff3 0 .4deg,#0000 .4deg 7deg);-webkit-mask:radial-gradient(#0000 40%,#000 80%);mask:radial-gradient(#0000 40%,#000 80%)}
+#scope{inset:0;display:none;background:radial-gradient(circle at center,#0000 36vh,#000 36.5vh)}
+#scope::before,#scope::after{content:"";position:absolute;background:#000;left:50%;top:0;width:2px;height:100%}#scope::after{left:0;top:50%;width:100%;height:2px}
+#touch{position:fixed;inset:0;z-index:4;display:none;touch-action:none}
+.tb{position:absolute;width:62px;height:62px;border-radius:50%;background:#0006;border:2px solid #fff6;display:flex;align-items:center;justify-content:center;font:900 12px Impact;letter-spacing:1px}
+.tb.dn2{background:#c8382c99}
+#joy{width:120px;height:120px;pointer-events:none;opacity:.5}#knob{width:50px;height:50px;border-radius:50%;background:#fff8;position:absolute;left:33px;top:33px}
+#rot{display:none;position:fixed;inset:0;z-index:20;background:#000;align-items:center;justify-content:center;text-align:center;font:900 24px Impact;padding:30px}
+@media (orientation:portrait) and (pointer:coarse){#rot.need{display:flex}}
+@media (max-height:520px){h1{font-size:44px}.scr{gap:6px}button{padding:8px 18px}#prev{height:130px}#vit{width:170px;bottom:6px;left:50%;margin-left:-150px}#hpn{font-size:24px}#ammo{right:auto;left:50%;margin-left:50px;bottom:6px}#ammo b{font-size:30px}}
+</style></head><body>
+<canvas id="c"></canvas><div id="fx"></div>
+<div id="hud">
+ <div id="hurt"></div><div id="speed"></div><div id="scope"></div><div id="dir"></div>
+ <div id="top"><div class="t" id="s0">0</div><div class="t" id="tm">90</div><div class="t" id="s1">0</div></div><div id="ehp"><span></span></div>
+ <div id="xh"><u></u><u></u><u></u><u></u></div><div id="hm"></div><div id="big"></div><div id="feed"></div>
+ <div id="vit"><div id="hpn">150</div><div class="bar"><i style="color:#ff5242">✚</i><div class="track"><em id="hpl"></em><span id="hpf"></span></div></div><div class="bar"><i>⚡</i><div class="track"><span id="enf"></span></div></div></div>
+ <div id="ammo"><div id="wn"></div><b id="am">0</b> <span id="res"></span></div>
+</div>
+<div id="touch"><div class="tb" id="joy"><div id="knob"></div></div></div>
+
+<div class="scr on" id="main"><h1>DUELO<br>SUBSOLO</h1><div class="sub">FPS 1v1 · PARKOUR · ESTILO 1999</div>
+ <button data-go="botm">JOGAR CONTRA BOT</button><button id="bHost">CRIAR SALA ONLINE</button><button data-go="join">ENTRAR EM SALA</button><button data-go="arsenal">ARSENAL E SKINS</button><button data-go="help">CONTROLES E OPÇÕES</button></div>
+<div class="scr" id="botm"><h2>ESCOLHA O MAPA</h2><div class="maps"></div>
+ <div class="row" id="diff"><button class="sm" data-d="0">FÁCIL</button><button class="sm sel" data-d="1">NORMAL</button><button class="sm" data-d="2">DIFÍCIL</button></div>
+ <button id="bPlay">COMEÇAR</button><button class="sm" data-go="main">VOLTAR</button></div>
+<div class="scr" id="join"><h2>CÓDIGO DA SALA</h2><input id="inCode" maxlength="4" autocomplete="off"><button id="bJoin">CONECTAR</button><div id="jmsg"></div><button class="sm" data-go="main">VOLTAR</button></div>
+<div class="scr" id="lobby"><h2>SUA SALA</h2><div id="code">····</div><div id="lmsg">Criando sala…</div><button class="sm" id="bCopy">COPIAR CÓDIGO</button><button class="sm" data-leave>SAIR</button></div>
+<div class="scr" id="vote"><h2>VOTE NO MAPA</h2><div class="maps"></div><div id="vmsg">Toque em um mapa</div><button class="sm" data-leave>SAIR</button></div>
+<div class="scr" id="arsenal"><h2>ARSENAL</h2><canvas id="prev"></canvas><div class="row" id="wl"></div><div id="winfo"></div><div class="row" id="skins"></div><div class="sub">PERSONAGEM</div><div class="row" id="chars"></div><button data-go="main">PRONTO</button></div>
+<div class="scr" id="help"><h2>CONTROLES</h2><div style="text-align:center;max-width:560px">
+ <b>PC:</b> WASD mover · Mouse mirar/atirar · Botão direito mira · Shift correr · Espaço pular (2x = pulo duplo; na parede = wall jump) · C deslizar (pule durante o slide para ganhar impulso) · R recarregar · 1-4 ou roda trocar arma · F inspecionar · G granada · Esc pausa<br><br>
+ <b>Celular:</b> esquerda move (empurre até o fim para correr) · direita mira · botões para atirar, pular, deslizar, mirar, recarregar e trocar.</div>
+ <div class="row">Sensibilidade <input type="range" id="sens" min="0.3" max="3" step="0.1" value="1"></div><div class="row">Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.7"></div><button data-go="main">VOLTAR</button></div>
+<div class="scr" id="pause"><h2>PAUSA</h2><button id="bResume">CONTINUAR</button><button class="sm" data-leave>SAIR DA PARTIDA</button></div>
+<div class="scr" id="end"><h1 id="eres"></h1><h2 id="escore"></h2><button id="bAgain">REVANCHE</button><button class="sm" data-leave>MENU</button></div>
+<div id="rot">📱↻<br>Gire o celular para jogar</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
