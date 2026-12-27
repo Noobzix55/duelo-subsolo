@@ -3,7 +3,7 @@ let NAV=[];
 function buildNav(){
   NAV=[];const [x0,x1,z0,z1]=WORLD.bounds,S=1.25,grid={};
   for(let i=0,x=x0+.6;x<x1;x+=S,i++)for(let j=0,z=z0+.6;z<z1;z+=S,j++){
-    const tops=new Set();for(const s of WORLD.solids)if(x>s.x0-.2&&x<s.x1+.2&&z>s.z0-.2&&z<s.z1+.2&&s.y1<6)tops.add(s.y1);
+    const tops=new Set();for(const s of WORLD.solids)if(x>s.x0-.2&&x<s.x1+.2&&z>s.z0-.2&&z<s.z1+.2&&s.y1<11&&!(WORLD.noNav&&WORLD.noNav(x,s.y1)))tops.add(s.y1);
     for(const y of tops)if(!hits(x,y+.02,z,1.75)){const n={x,y,z,i,j,e:[]};NAV.push(n);(grid[i+','+j]=grid[i+','+j]||[]).push(n)}}
   for(const n of NAV)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]])for(const m of grid[(n.i+a)+','+(n.j+b)]||[]){
     const dy=m.y-n.y;if(dy>1.25||dy<-5)continue;

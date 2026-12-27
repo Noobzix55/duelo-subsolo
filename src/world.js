@@ -81,7 +81,7 @@ const MAPS={
   B.finish();
   return Object.assign(B,{spawns:[[-9,0,20,0],[9,0,-21,Math.PI]],bounds:[-20,20,-24,24],levels:[0,4],preview:[[13,6,18],[-6,2,-8]]});
  }},
- metro:{name:'ESTAÇÃO DE METRÔ',make(){
+ metro:{name:'TÓQUIO + METRÔ',make(){
   const B=Builder(),{box,plane}=B,S=B.scene;
   S.background=new T3.Color(0x0c130e);S.fog=new T3.Fog(0x14211a,10,55);
   S.add(new T3.HemisphereLight(0xb8e0bc,0x2a382c,1));
@@ -90,15 +90,15 @@ const MAPS={
   box(-2,-2,0,14,2,62,floor);box(8,-2,0,6,.9,62,dark);
   box(5.6,0,0,.4,.02,60,yellow,0);
   for(const x of [7.4,9.2])box(x,-1.1,0,.12,.14,60,steel,0);for(let z=-29;z<30;z+=1.2)box(8.3,-1.1,z,3,.06,.35,dark,0);
-  box(-9.5,0,0,1,6,62,wall);box(11.5,-2,0,1,8,62,wall);box(1,-2,-30.5,22,8,1,wall);box(1,-2,30.5,22,8,1,wall);
+  for(const [z,d] of [[-25.5,11],[0,32],[25.5,11]])box(-9.5,0,z,1,6,d,wall);for(const z of [-18,18])box(-9.5,3.2,z,1,2.8,4,wall);box(11.5,-2,0,1,8,62,wall);box(1,-2,-30.5,22,8,1,wall);box(1,-2,30.5,22,8,1,wall);
   box(1,5.2,0,22,.5,62,conc,0,4);
   for(const x of [-3.5,3.5]){box(x,4.6,0,.6,.6,60,conc,0);for(let z=-24;z<=24;z+=8){box(x,0,z,.75,5.2,.75,conc,1,1.5);box(x,4.2,z,1.05,.4,1.05,conc,0);
     for(let i=0;i<3;i++)box(x+rnd(-1,1),.01+i*.004,z+rnd(-1,1),.35,.01,.28,paper,0,0)}}
   for(let z=-26;z<30;z+=8)box(1,4.8,z,20,.4,.5,conc,0);
   // extintores, portas, pichações, anúncios
   for(const z of [-16,0,16]){box(-3.05,1,z,.22,.7,.22,red,0);box(-3.05,1.7,z,.1,.15,.1,dark,0)}
-  for(const z of [-20,-6,9,22])box(-8.98,0,z,.1,2.6,1.5,bin,0);
-  for(const z of [-25,-13,2,15,26])plane(-8.93,rnd(1,1.8),z,3,1.5,Math.PI/2,new T3.MeshLambertMaterial({map:graffiti(),transparent:true}));
+  for(const z of [-23,-6,9,22])box(-8.98,0,z,.1,2.6,1.5,bin,0);
+  for(const z of [-25,-13,2,10,26])plane(-8.93,rnd(1,1.8),z,3,1.5,Math.PI/2,new T3.MeshLambertMaterial({map:graffiti(),transparent:true}));
   const ads=[['METRÔ','#dfe8d0'],['COLA-K','#ffd9c0'],['CINEMA','#d0e0ff'],['SAÍDA →','#e8ffd8']];
   for(let i=0;i<7;i++){const a=ads[i%4];box(10.95,1.1,-24+i*8,.06,1.8,4,dark,0);plane(10.9,2,-24+i*8,3.7,1.5,-Math.PI/2,glow(txt(128,56,a[1],[[a[0],26,'#1c3324',24],['linha verde · 1999',9,'#355',46]])))}
   // trem parado (dá para subir)
@@ -114,10 +114,10 @@ const MAPS={
   box(-7,0,0,1.2,.5,4,steel,1,0);box(-7.55,.5,0,.15,.8,4,steel,1,0);
   box(-6.5,0,-3.5,4.4,2.4,.4,wall);box(-1,0,23,3,2.6,1.2,wall);
   box(-8,2.5,12,2,.3,8,conc);box(-8,2.5,-16,2,.3,8,conc);
-  B.pad(-6,7.5);B.pad(-6,-19);
+  B.pad(-6,7.5);B.pad(-6,-10);
   for(let z=-24;z<=24;z+=12){box(0,4.95,z,.4,.1,2.4,glow(null,0xe8ffe0),0);if(Math.abs(z)!=12)lamp(B,0,4.4,z,0xcfffd0,.75,17);else lamp(B,-6,4,z,0xa0e0b0,.5,11)}
   lamp(B,9,3,6,0xd8ffd8,.8,16);
-  B.finish();
-  return Object.assign(B,{spawns:[[-6,0,27,0],[2,0,-27,Math.PI]],bounds:[-9,11,-30,30],levels:[0,3,-1],preview:[[-5,3,22],[4,1,-10]]});
+  tokyo(B);B.finish();
+  return Object.assign(B,{spawns:[[-6,0,27,0],[-30,6,-27,Math.PI]],bounds:[-46,11,-30,30],preview:[[-29,9.5,13],[-37,7.6,-12]],time:150,noNav:(x,y)=>x>-9.8&&y>4.9});
  }}
 };

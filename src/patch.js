@@ -1,5 +1,6 @@
 // ===== NOTAS DE ATUALIZAÇÃO — a cada mudança no jogo, adicione uma entrada NO TOPO =====
 const PATCH=[
+ {v:'1.5',d:'27/12/2026',n:['Mapa do metrô ampliado: agora sobe por duas escadarias até um bairro de Tóquio na chuva.','Lojas, máquinas de bebidas, fios, letreiros e telhados para parkour.','Rounds mais longos (150s) nesse mapa.']},
  {v:'1.4',d:'26/12/2026',n:['Nova tela NOVIDADES: mostra o que mudou em cada atualização.']},
  {v:'1.3',d:'26/12/2026',n:['Gráficos com três opções: Normal, Desempenho e Batata (para celulares fracos).','Dá para trocar no menu ou na pausa, até no meio da partida.']},
  {v:'1.2',d:'26/12/2026',n:['Menos travamento ao atirar no celular.','Armas com modelos novos, inspirados na AK, Glock, Remington 870 e AWP.','Vida e munição no topo da tela no celular e contador de FPS.']},

@@ -1,5 +1,10 @@
 # Atualizações
 
+## 1.5 (27/12/2026)
+- Mapa do metrô ampliado: agora sobe por duas escadarias até um bairro de Tóquio na chuva.
+- Lojas, máquinas de bebidas, fios, letreiros e telhados para parkour.
+- Rounds mais longos (150s) nesse mapa.
+
 ## 1.4 (26/12/2026)
 - Nova tela NOVIDADES: mostra o que mudou em cada atualização.
 

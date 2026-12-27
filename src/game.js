@@ -106,7 +106,7 @@ function explode(n){const p=n.p.clone().add(V(0,.3,0));sfxAt('boom',p);sprite(WO
 function big(s,c){const e=$('big');e.textContent=s;e.style.color=c||'#fff';e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
 function newMatch(){M.score=[0,0];M.round=0;startRound()}
 function startRound(){
-  M.round++;M.state='count';M.t=3.2;M.time=90;M.last=4;
+  M.round++;M.state='count';M.t=3.2;M.time=WORLD.time||90;M.last=4;
   const s=WORLD.spawns,mine=(mode=='net'&&!net.host)?1:0;const flip=M.round%2?0:1;
   spawn(me,s[mine^flip]);spawn(foe,s[(1-mine)^flip]);refill();equip(0,true);
   for(const n of nades)WORLD.scene.remove(n.o);nades.length=0;
@@ -137,7 +137,7 @@ function startGame(m,map){
   if(TOUCH){const r=document.documentElement.requestFullscreen;r&&r.call(document.documentElement).then(()=>screenOrientationLock()).catch(()=>{})}
 }
 function screenOrientationLock(){try{window.screen&&0;const o=globalThis.screen.orientation;o&&o.lock&&o.lock('landscape').catch(()=>{})}catch(e){}}
-function toMenu(){netClose();mode='menu';paused=false;M.state='off';document.exitPointerLock&&document.exitPointerLock();$('hud').style.display='none';$('touch').style.display='none';$('rot').classList.remove('need');loadMap('shopping');show('main')}
+function toMenu(){rain(0);netClose();mode='menu';paused=false;M.state='off';document.exitPointerLock&&document.exitPointerLock();$('hud').style.display='none';$('touch').style.display='none';$('rot').classList.remove('need');loadMap('shopping');show('main')}
 // tela cheia no PC + trava de atalhos (Chrome/Edge); aviso antes de fechar a aba em partida
 function fullscreen(){if(TOUCH)return;const el=document.documentElement;const lk=()=>navigator.keyboard&&navigator.keyboard.lock&&navigator.keyboard.lock(['KeyW','KeyT','KeyN','Tab','Digit1','Digit2','Digit3','Digit4']).catch(()=>{});
   if(document.fullscreenElement)lk();else if(el.requestFullscreen)el.requestFullscreen().then(lk).catch(()=>{})}
@@ -257,7 +257,7 @@ function step(dt,now){
     if(!frozen){
       if(!paused)updMe(dt);else physics(me,{x:0,z:0},dt,()=>{});
       updFoe(dt,now);updNades(dt);updMatch(dt);updView(dt);updFx(dt);hud();
-      css($('hurt'),'opacity',Math.max(hurtA*.8,me.hp<45&&!me.dead?.35+Math.sin(now/180)*.15:0));css($('hm'),'opacity',hmT);css($('hm'),'transform',`scale(${1+hmT*.4})`);
+      rain(cam.position.x<-9.6&&mapId=='metro'?1:mapId=='metro'?.15:0);css($('hurt'),'opacity',Math.max(hurtA*.8,me.hp<45&&!me.dead?.35+Math.sin(now/180)*.15:0));css($('hm'),'opacity',hmT);css($('hm'),'transform',`scale(${1+hmT*.4})`);
       if(!CFG.perf){$('speed').style.opacity=clamp((Math.hypot(me.vel.x,me.vel.z)-9)/8,0,.6);$('speed').style.transform=`rotate(${Math.random()*9}deg) scale(1.4)`}
       css($('scope'),'display',me.w=='sniper'&&ads>.8?'block':'none');
       if(dirFrom){const a=Math.atan2(dirFrom.x-me.pos.x,-(dirFrom.z-me.pos.z))+me.yaw;$('dir').style.opacity=dirA;$('dir').style.transform=`rotate(${a}rad)`}

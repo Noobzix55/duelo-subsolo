@@ -59,7 +59,8 @@ function animChar(m,a,dt){
 // ===== FÍSICA: colisão por eixos (AABB), degraus e parkour =====
 let WORLD=null;
 const R=.34;
-function hits(x,y,z,h){for(const s of WORLD.solids)if(x+R>s.x0&&x-R<s.x1&&z+R>s.z0&&z-R<s.z1&&y+h>s.y0&&y<s.y1)return s;return null}
+function cells(){const g=WORLD.grid=new Map();for(const s of WORLD.solids)for(let i=Math.floor((s.x0-R)/4);i<=Math.floor((s.x1+R)/4);i++)for(let j=Math.floor((s.z0-R)/4);j<=Math.floor((s.z1+R)/4);j++){const k=i*1000+j;let a=g.get(k);if(!a)g.set(k,a=[]);a.push(s)}return g}
+function hits(x,y,z,h){for(const s of (WORLD.grid||cells()).get(Math.floor(x/4)*1000+Math.floor(z/4))||[])if(x+R>s.x0&&x-R<s.x1&&z+R>s.z0&&z-R<s.z1&&y+h>s.y0&&y<s.y1)return s;return null}
 function Actor(){return{pos:V(),vel:V(),yaw:0,pitch:0,hp:150,en:100,ground:false,sliding:false,slideT:0,jumps:0,coy:0,wall:null,dead:false,h:1.8,step:0,w:'rifle'}}
 function spawn(a,s){a.pos.set(s[0],s[1],s[2]);a.vel.set(0,0,0);a.yaw=s[3];a.pitch=0;a.hp=150;a.en=100;a.dead=false;a.deadT=0;a.sliding=false;a.h=1.8}
 // c = {x,z (direção no mundo), run, jump(borda), slide(borda), hold(slide segurado)}

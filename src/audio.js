@@ -78,3 +78,7 @@ function synth(name,d,t,dist){
   }
 }
 function click(d,t,f){nz(d,t,.025,.45,'bandpass',f,8);tone(d,t,.02,.12,f*.6,f*.4,'square')}
+// chuva contínua (um ruído em loop; só o volume muda)
+let rainG,rainL=-1;
+function rain(l){if(!AC||l===rainL)return;rainL=l;if(!rainG){const s=AC.createBufferSource();s.buffer=noise;s.loop=true;const h=AC.createBiquadFilter();h.type='highpass';h.frequency.value=900;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=6500;rainG=AC.createGain();rainG.gain.value=0;s.connect(h);h.connect(f);f.connect(rainG);rainG.connect(master);s.start()}
+  rainG.gain.setTargetAtTime(l*.11,AC.currentTime,.4)}
