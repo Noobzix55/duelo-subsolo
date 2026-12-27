@@ -52,7 +52,7 @@ const MAPS={
   }
   // escada lateral para o mezanino
   for(let i=0;i<16;i++)box(-13.5,0,18-i*.5,3,(i+1)*.25,.5,wall);
-  box(-15.5,3.7,10.25,7,.3,1.5,dark);box(17.5,0,11,5,1.1,1.6,dark);box(17.5,0,13,5,.0+2.3,1.6,dark);box(17.5,0,15,5,1.2,1.6,dark);
+  box(-15.5,3.7,10.25,7,.3,1.5,dark);box(17.5,0,10.8,5,3.3,1.6,dark);box(17.5,0,12.4,5,2.2,1.6,dark);box(17.5,0,14,5,1.1,1.6,dark);
   // lojas (oeste) com vitrine e roupas
   for(let z=-16;z<=4;z+=8){
     box(-16,0,z-3.5,.6,3.7,1,wall);box(-16,2.8,z,.4,.9,6,dark);
@@ -75,11 +75,11 @@ const MAPS={
   const wood=lam(tex(32,32,g=>{grain(g,32,32,'#6b5234',.3);g.strokeStyle='#2c2015';g.lineWidth=3;g.strokeRect(1,1,30,30);g.beginPath();g.moveTo(0,0);g.lineTo(32,32);g.stroke()}));
   for(const [x,y,z,s] of [[11,0,-7,1.2],[12.2,0,-7,1.2],[11.6,1.2,-7,1.2],[-10,0,-5,1.4],[10,0,19,1.4],[-9,0,-14,1.2],[8,0,-21,1.2],[18,4,-6,1.1],[-18,4,-14,1.1],[0,4,-22,1.3]])box(x,y,z,s,s,s,wood,1,s);
   for(const x of [-10,10])for(const z of [-2,12])box(x,0,z,.9,8,.9,wall);
-  B.pad(12,6);B.pad(-11,-20,0);B.pad(0,19);
+  B.pad(12,6);B.pad(-11,-15,0);B.pad(0,19);
   lamp(B,0,8,4,0xbfc6ff,.9,30);lamp(B,-8,6,-16,0xffd9a0,.7,22);lamp(B,12,6,14,0xff8866,.5,20);const fl=lamp(B,8,3,-21,0xddeeff,.9,14);
   B.anim.push(t=>fl.intensity=Math.sin(t*23)+Math.sin(t*7.3)>.9?.1:.9);
   B.finish();
-  return Object.assign(B,{spawns:[[-9,0,20,0],[9,0,-21,Math.PI]],bounds:[-20,20,-24,24],levels:[0,4],preview:[[13,6,18],[-6,2,-8]]});
+  return Object.assign(B,{spawns:[[-9,0,20,0],[9,0,-21,Math.PI]],bounds:[-20,20,-24,24],maxY:9.1,levels:[0,4],preview:[[13,6,18],[-6,2,-8]]});
  }},
  metro:{name:'TÓQUIO + METRÔ',make(){
   const B=Builder(),{box,plane}=B,S=B.scene;
@@ -91,7 +91,7 @@ const MAPS={
   box(5.6,0,0,.4,.02,60,yellow,0);
   for(const x of [7.4,9.2])box(x,-1.1,0,.12,.14,60,steel,0);for(let z=-29;z<30;z+=1.2)box(8.3,-1.1,z,3,.06,.35,dark,0);
   for(const [z,d] of [[-25.5,11],[0,32],[25.5,11]])box(-9.5,0,z,1,6,d,wall);for(const z of [-18,18])box(-9.5,3.2,z,1,2.8,4,wall);box(11.5,-2,0,1,8,62,wall);box(1,-2,-30.5,22,8,1,wall);box(1,-2,30.5,22,8,1,wall);
-  box(1,5.2,0,22,.5,62,conc,0,4);
+  box(1,5.2,0,22,.5,62,conc,1,4);
   for(const x of [-3.5,3.5]){box(x,4.6,0,.6,.6,60,conc,0);for(let z=-24;z<=24;z+=8){box(x,0,z,.75,5.2,.75,conc,1,1.5);box(x,4.2,z,1.05,.4,1.05,conc,0);
     for(let i=0;i<3;i++)box(x+rnd(-1,1),.01+i*.004,z+rnd(-1,1),.35,.01,.28,paper,0,0)}}
   for(let z=-26;z<30;z+=8)box(1,4.8,z,20,.4,.5,conc,0);
@@ -114,10 +114,10 @@ const MAPS={
   box(-7,0,0,1.2,.5,4,steel,1,0);box(-7.55,.5,0,.15,.8,4,steel,1,0);
   box(-6.5,0,-3.5,4.4,2.4,.4,wall);box(-1,0,23,3,2.6,1.2,wall);
   box(-8,2.5,12,2,.3,8,conc);box(-8,2.5,-16,2,.3,8,conc);
-  B.pad(-6,7.5);B.pad(-6,-10);
+  B.pad(-6,7.5);B.pad(-6,-8.5);
   for(let z=-24;z<=24;z+=12){box(0,4.95,z,.4,.1,2.4,glow(null,0xe8ffe0),0);if(Math.abs(z)!=12)lamp(B,0,4.4,z,0xcfffd0,.75,17);else lamp(B,-6,4,z,0xa0e0b0,.5,11)}
   lamp(B,9,3,6,0xd8ffd8,.8,16);
   tokyo(B);B.finish();
-  return Object.assign(B,{spawns:[[-6,0,27,0],[-30,6,-27,Math.PI]],bounds:[-46,11,-30,30],preview:[[-29,9.5,13],[-37,7.6,-12]],time:150,noNav:(x,y)=>x>-9.8&&y>4.9});
+  return Object.assign(B,{spawns:[[-6,0,27,0],[-30,6,-27,Math.PI]],bounds:[-46,11,-30,30],maxY:12.5,maxX:y=>y>5.3&&y!==undefined?-10.36:11,preview:[[-29,9.5,13],[-37,7.6,-12]],time:150,noNav:(x,y)=>x>-9.8&&y>4.9});
  }}
 };

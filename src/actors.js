@@ -1,9 +1,9 @@
 // ===== ARMAS, SKINS, PERSONAGENS E FÍSICA =====
 const WEAPONS={
- rifle:{n:'FUZIL AK',slot:0,dmg:24,head:1.6,rate:.1,mag:30,res:120,rel:1.7,spread:.018,ads:.004,kick:.022,auto:1,pel:1,zoom:55,desc:'Automático e equilibrado.'},
- escopeta:{n:'ESCOPETA',slot:0,dmg:14,head:1.4,rate:.8,mag:6,res:36,rel:1.9,spread:.075,ads:.055,kick:.09,auto:0,pel:9,zoom:62,desc:'Devastadora de perto.'},
+ rifle:{n:'FUZIL AK',slot:0,dmg:18,head:1.5,rate:.115,mag:30,res:90,rel:2,spread:.022,ads:.006,kick:.026,auto:1,pel:1,zoom:55,desc:'Automático e equilibrado.'},
+ escopeta:{n:'ESCOPETA',slot:0,dmg:16,head:1.4,rate:.75,mag:6,res:36,rel:1.9,spread:.075,ads:.055,kick:.09,auto:0,pel:9,zoom:62,desc:'Devastadora de perto.'},
  sniper:{n:'RIFLE DE PRECISÃO',slot:0,dmg:105,head:1.8,rate:1.25,mag:5,res:25,rel:2.2,spread:.07,ads:0,kick:.11,auto:0,pel:1,zoom:22,desc:'Um tiro na cabeça decide.'},
- pistola:{n:'PISTOLA 9MM',slot:1,dmg:32,head:1.7,rate:.19,mag:17,res:68,rel:1.35,spread:.012,ads:.003,kick:.03,auto:0,pel:1,zoom:58,desc:'Rápida e precisa.'},
+ pistola:{n:'PISTOLA 9MM',slot:1,dmg:32,head:1.7,rate:.17,mag:17,res:68,rel:1.35,spread:.012,ads:.003,kick:.03,auto:0,pel:1,zoom:58,desc:'Rápida e precisa.'},
  faca:{n:'FACA',slot:2,dmg:55,head:1,rate:.55,mag:0,res:0,rel:0,range:2.4,desc:'Corre mais rápido com ela. Mata rápido pelas costas.'},
  granada:{n:'GRANADA',slot:3,dmg:110,rate:1,mag:1,res:0,rel:0,desc:'Uma por round.'}
 };
@@ -60,7 +60,7 @@ function animChar(m,a,dt){
 let WORLD=null;
 const R=.34;
 function cells(){const g=WORLD.grid=new Map();for(const s of WORLD.solids)for(let i=Math.floor((s.x0-R)/4);i<=Math.floor((s.x1+R)/4);i++)for(let j=Math.floor((s.z0-R)/4);j<=Math.floor((s.z1+R)/4);j++){const k=i*1000+j;let a=g.get(k);if(!a)g.set(k,a=[]);a.push(s)}return g}
-function hits(x,y,z,h){for(const s of (WORLD.grid||cells()).get(Math.floor(x/4)*1000+Math.floor(z/4))||[])if(x+R>s.x0&&x-R<s.x1&&z+R>s.z0&&z-R<s.z1&&y+h>s.y0&&y<s.y1)return s;return null}
+function hits(x,y,z,h,up){let best=null;for(const s of (WORLD.grid||cells()).get(Math.floor(x/4)*1000+Math.floor(z/4))||[])if(x+R>s.x0&&x-R<s.x1&&z+R>s.z0&&z-R<s.z1&&y+h>s.y0&&y<s.y1&&(!best||(up?s.y0<best.y0:s.y1>best.y1)))best=s;return best}
 function Actor(){return{pos:V(),vel:V(),yaw:0,pitch:0,hp:150,en:100,ground:false,sliding:false,slideT:0,jumps:0,coy:0,wall:null,dead:false,h:1.8,step:0,w:'rifle'}}
 function spawn(a,s){a.pos.set(s[0],s[1],s[2]);a.vel.set(0,0,0);a.yaw=s[3];a.pitch=0;a.hp=150;a.en=100;a.dead=false;a.deadT=0;a.sliding=false;a.h=1.8}
 // c = {x,z (direção no mundo), run, jump(borda), slide(borda), hold(slide segurado)}
@@ -80,7 +80,7 @@ function physics(a,c,dt,ev){
   a.coy=a.ground?.12:a.coy-dt;
   if(c.jump){
     if(a.coy>0&&!(a.sliding&&hits(P.x,P.y,P.z,1.8))){v.y=7.6;a.coy=0;a.jumps=1;if(a.sliding){a.sliding=false;v.x*=1.18;v.z*=1.18;v.y=8.2}ev('pulo')}
-    else if(a.wall&&a.en>=12){v.y=7.8;v.x=a.wall[0]*7+dx*4;v.z=a.wall[1]*7+dz*4;a.en-=12;a.jumps=1;a.wall=null;ev('pulo')}
+    else if(a.wall&&a.en>=12&&(a.wj||0)<2){a.wj=(a.wj||0)+1;v.y=7.8;v.x=a.wall[0]*7+dx*4;v.z=a.wall[1]*7+dz*4;a.en-=12;a.jumps=1;a.wall=null;ev('pulo')}
     else if(a.jumps<2&&a.en>=15){v.y=7.2;a.jumps=2;a.en-=15;if(len){const s=Math.max(Math.hypot(v.x,v.z),max);v.x=dx*s;v.z=dz*s}ev('duplo')}
   }
   v.y-=(a.wall&&v.y<0&&len?7:21)*dt;v.y=Math.max(v.y,-25);
@@ -92,11 +92,13 @@ function physics(a,c,dt,ev){
       if(up<=.45&&(wasG||a.ground)&&!hits(P.x,s.y1+.001,P.z,a.h)){P.y=s.y1+.001;continue} // degrau
       if(up>.45&&up<=1.35&&!wasG&&c.z*c.z+c.x*c.x>.2&&v.y<3&&!hits(P.x,s.y1+.01,P.z,a.h)){v.y=Math.sqrt(2*21*(up+.15));ev('pulo')} // escalar borda
       P[ax]=o;if(!a.ground&&up>1.35){a.wall=ax=='x'?[-Math.sign(v.x),0]:[0,-Math.sign(v.z)]}v[ax]=0}
-    P.y+=v.y*h;const s=hits(P.x,P.y,P.z,a.h);
+    P.y+=v.y*h;const s=hits(P.x,P.y,P.z,a.h,v.y>0);
     if(s){if(v.y<=0){if(v.y<-11)ev('queda');P.y=s.y1+.0005;a.ground=true;a.jumps=0}else P.y=s.y0-a.h-.001;v.y=0}
   }
   if(!a.ground&&v.y<=0&&wasG){const s=hits(P.x,P.y-.4,P.z,.4);if(s&&P.y-s.y1<.42){P.y=s.y1+.0005;a.ground=true;v.y=0}} // gruda ao descer escada
   for(const p of WORLD.pads)if(Math.abs(P.x-p.x)<.9&&Math.abs(P.z-p.z)<.9&&Math.abs(P.y-p.y)<.3){v.y=13;a.jumps=1;ev('pad')}
+  if(a.ground)a.wj=0;
+  {const [x0,x1,z0,z1]=WORLD.bounds,mx=WORLD.maxX?WORLD.maxX(P.y):x1;P.x=clamp(P.x,x0+R,mx-R);P.z=clamp(P.z,z0+R,z1-R);if(P.y>WORLD.maxY){P.y=WORLD.maxY;v.y=Math.min(0,v.y)}}
   if(P.y<-8)a.hp=0;
   if(a.ground&&!a.sliding){a.step+=Math.hypot(v.x,v.z)*dt;if(a.step>2.3){a.step=0;ev('passo')}}
 }

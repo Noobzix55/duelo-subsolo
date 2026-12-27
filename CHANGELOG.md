@@ -1,5 +1,12 @@
 # Atualizações
 
+## 1.6 (27/12/2026)
+- Fuzil enfraquecido: menos dano, cadência menor, menos munição, abre a mira em rajadas longas e perde força à distância.
+- Escopeta e pistola um pouco mais fortes.
+- Corrigido: dava para escalar e sair dos mapas com wall jumps (agora são no máximo 2 seguidos).
+- Corrigido: afundar nas calçadas, jump pads bloqueados e escada do shopping.
+- Corrigido: troca de arma travava sem granada e a mira ficava presa no celular.
+
 ## 1.5 (27/12/2026)
 - Mapa do metrô ampliado: agora sobe por duas escadarias até um bairro de Tóquio na chuva.
 - Lojas, máquinas de bebidas, fios, letreiros e telhados para parkour.
